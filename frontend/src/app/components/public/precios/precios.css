@@ -1,0 +1,6 @@
+.price-pill {
+  background-color: var(--reciclame-light);
+  padding: 0.5rem 0.9rem;
+  border-radius: 0.75rem;
+  min-width: 110px;
+}

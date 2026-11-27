@@ -1,0 +1,141 @@
+<section class="hero-section py-5 py-lg-6">
+  <div class="container py-lg-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="reciclame-badge mb-3">
+          <i class="bi bi-shield-check"></i>
+          Compraventa domiciliaria transparente
+        </span>
+        <h1 class="display-5 fw-bold text-reciclame-dark mb-3">
+          Tus botellas tienen valor.
+        </h1>
+        <p class="lead text-secondary mb-4">
+          En <strong>Reciclame</strong> compramos tus botellas de plástico directamente en tu
+          domicilio. Conoce el precio por kilogramo antes de vender, verifica el peso real frente a
+          ti y recibe el pago exacto.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a class="btn btn-reciclame btn-lg" routerLink="/simulador">
+            <i class="bi bi-calculator me-2"></i>
+            Simular mi ganancia
+          </a>
+          <a class="btn btn-reciclame-outline btn-lg" routerLink="/precios">
+            <i class="bi bi-tags me-2"></i>
+            Ver precios por kg
+          </a>
+        </div>
+
+        <div class="row g-3 pt-2">
+          <div class="col-sm-4">
+            <div class="d-flex align-items-center gap-2 small fw-semibold text-reciclame-dark">
+              <i class="bi bi-scale text-reciclame-primary fs-5"></i>
+              <span>Pesaje real en domicilio</span>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="d-flex align-items-center gap-2 small fw-semibold text-reciclame-dark">
+              <i class="bi bi-cash-coin text-reciclame-primary fs-5"></i>
+              <span>Pago justo por tarifa</span>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="d-flex align-items-center gap-2 small fw-semibold text-reciclame-dark">
+              <i class="bi bi-clock-history text-reciclame-primary fs-5"></i>
+              <span>Historial verificable</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="reciclame-card p-4 p-lg-4 bg-white">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold text-reciclame-dark mb-0">Tarifas de referencia hoy</h2>
+            <span class="badge bg-reciclame-light text-reciclame-dark">Vigentes</span>
+          </div>
+          <p class="small text-secondary mb-3">
+            Fórmula oficial: <code>Importe = Peso real (kg) × Tarifa por kg</code>
+          </p>
+
+          <div class="d-flex flex-column gap-3">
+            @for (tarifa of tarifasDestacadas(); track tarifa.idTarifa) {
+              <div class="p-3 rounded-3 bg-reciclame-gray d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="fw-semibold text-reciclame-dark">{{ tarifa.nombreMaterial }}</div>
+                  <div class="small text-secondary">Mínimo sugerido: {{ tarifa.pesoMinimoKg }} kg</div>
+                </div>
+                <div class="text-end">
+                  <div class="fs-5 fw-bold text-reciclame-primary">
+                    {{ tarifa.moneda }} {{ tarifa.tarifaPorKg | number: '1.2-2' }}
+                  </div>
+                  <div class="small text-secondary">por kg</div>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="mt-4 d-grid">
+            <a class="btn btn-reciclame-outline" routerLink="/como-funciona">
+              Conocer el proceso completo
+              <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-padding bg-reciclame-gray">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold text-reciclame-dark">¿Por qué vender tus botellas con Reciclame?</h2>
+      <p class="text-secondary mx-auto max-w-600">
+        Diseñamos un modelo de compraventa claro donde cada kilogramo cuenta y el cálculo del pago es
+        completamente auditable.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="reciclame-card p-4 h-100">
+          <div class="feature-icon mb-3">
+            <i class="bi bi-truck"></i>
+          </div>
+          <h3 class="h5 fw-bold text-reciclame-dark">Recolección a domicilio</h3>
+          <p class="text-secondary small mb-0">
+            Registra tu oferta indicando el peso estimado, tu dirección y el horario disponible para
+            que un recolector asignado visite tu hogar.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="reciclame-card p-4 h-100">
+          <div class="feature-icon mb-3">
+            <i class="bi bi-eye"></i>
+          </div>
+          <h3 class="h5 fw-bold text-reciclame-dark">Transparencia total</h3>
+          <p class="text-secondary small mb-0">
+            El peso estimado inicial sirve para planificar la visita; el importe final se calcula
+            exclusivamente con el peso real verificado en tu presencia.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="reciclame-card p-4 h-100">
+          <div class="feature-icon mb-3">
+            <i class="bi bi-receipt"></i>
+          </div>
+          <h3 class="h5 fw-bold text-reciclame-dark">Tarifas protegidas</h3>
+          <p class="text-secondary small mb-0">
+            Cada operación conserva la tarifa aplicada en el momento de la compra. Los cambios de
+            precio futuros nunca alteran tu historial.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

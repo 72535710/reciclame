@@ -1,0 +1,14 @@
+.text-reciclame-light-soft {
+  color: var(--reciclame-light);
+}
+
+.footer-link {
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.footer-link:hover {
+  color: var(--reciclame-white);
+  text-decoration: underline;
+}

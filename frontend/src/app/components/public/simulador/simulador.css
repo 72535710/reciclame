@@ -1,0 +1,8 @@
+.max-w-600 {
+  max-width: 600px;
+}
+
+.result-box {
+  background-color: var(--reciclame-light);
+  border: 1px solid rgba(22, 163, 74, 0.25);
+}

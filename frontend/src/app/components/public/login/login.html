@@ -1,0 +1,143 @@
+<section class="section-padding bg-reciclame-gray">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="reciclame-card p-4 p-lg-5 bg-white">
+          <div class="text-center mb-4">
+            <span class="reciclame-badge mb-2">
+              <i class="bi bi-shield-lock"></i>
+              Acceso a Reciclame
+            </span>
+            <h1 class="h3 fw-bold text-reciclame-dark mb-1">
+              {{ modoRegistro() ? 'Crear cuenta de ciudadano' : 'Iniciar sesión' }}
+            </h1>
+            <p class="small text-secondary mb-0">
+              {{
+                modoRegistro()
+                  ? 'Regístrate para vender tus botellas y hacer seguimiento en tiempo real.'
+                  : 'Ingresa con tu correo y contraseña asignados.'
+              }}
+            </p>
+          </div>
+
+          <div class="d-flex gap-2 mb-4">
+            <button
+              type="button"
+              class="btn flex-grow-1"
+              [class.btn-reciclame]="!modoRegistro()"
+              [class.btn-reciclame-outline]="modoRegistro()"
+              (click)="cambiarModo(false)"
+            >
+              Iniciar sesión
+            </button>
+            <button
+              type="button"
+              class="btn flex-grow-1"
+              [class.btn-reciclame]="modoRegistro()"
+              [class.btn-reciclame-outline]="!modoRegistro()"
+              (click)="cambiarModo(true)"
+            >
+              Registrarme (Ciudadano)
+            </button>
+          </div>
+
+          @if (avisoSesion()) {
+            <div class="alert alert-warning small mb-3">{{ avisoSesion() }}</div>
+          }
+
+          @if (exitoRegistro()) {
+            <div class="alert bg-reciclame-light border-0 text-reciclame-dark small mb-3">
+              <i class="bi bi-check-circle-fill me-2"></i>
+              {{ exitoRegistro() }}
+            </div>
+          }
+
+          @if (errorMensaje()) {
+            <div class="alert alert-danger small mb-3">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>
+              {{ errorMensaje() }}
+            </div>
+          }
+
+          @if (!modoRegistro()) {
+            <form [formGroup]="formLogin" (ngSubmit)="iniciarSesion()" novalidate>
+              <div class="mb-3">
+                <label for="loginCorreo" class="form-label small fw-semibold">Correo electrónico</label>
+                <input
+                  id="loginCorreo"
+                  type="email"
+                  class="form-control"
+                  placeholder="usuario@correo.com"
+                  formControlName="correo"
+                />
+              </div>
+
+              <div class="mb-4">
+                <label for="loginPassword" class="form-label small fw-semibold">Contraseña</label>
+                <input
+                  id="loginPassword"
+                  type="password"
+                  class="form-control"
+                  placeholder="••••••••"
+                  formControlName="password"
+                />
+              </div>
+
+              <div class="d-grid">
+                <button type="submit" class="btn btn-reciclame" [disabled]="cargando()">
+                  {{ cargando() ? 'Verificando...' : 'Ingresar a mi panel' }}
+                </button>
+              </div>
+            </form>
+          } @else {
+            <form [formGroup]="formRegistro" (ngSubmit)="registrarCiudadano()" novalidate>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="regNombres" class="form-label small fw-semibold">Nombres</label>
+                  <input id="regNombres" type="text" class="form-control" formControlName="nombres" />
+                </div>
+                <div class="col-md-6">
+                  <label for="regApellidos" class="form-label small fw-semibold">Apellidos</label>
+                  <input id="regApellidos" type="text" class="form-control" formControlName="apellidos" />
+                </div>
+                <div class="col-md-6">
+                  <label for="regDoc" class="form-label small fw-semibold">Documento</label>
+                  <input
+                    id="regDoc"
+                    type="text"
+                    class="form-control"
+                    formControlName="documentoIdentidad"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label for="regTel" class="form-label small fw-semibold">Teléfono</label>
+                  <input id="regTel" type="tel" class="form-control" formControlName="telefono" />
+                </div>
+                <div class="col-12">
+                  <label for="regCorreo" class="form-label small fw-semibold">Correo</label>
+                  <input id="regCorreo" type="email" class="form-control" formControlName="correo" />
+                </div>
+                <div class="col-12">
+                  <label for="regPassword" class="form-label small fw-semibold">
+                    Contraseña (mínimo 6 caracteres)
+                  </label>
+                  <input
+                    id="regPassword"
+                    type="password"
+                    class="form-control"
+                    formControlName="password"
+                  />
+                </div>
+                <div class="col-12 d-grid mt-2">
+                  <button type="submit" class="btn btn-reciclame" [disabled]="cargando()">
+                    {{ cargando() ? 'Registrando...' : 'Crear cuenta de ciudadano' }}
+                  </button>
+                </div>
+              </div>
+            </form>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

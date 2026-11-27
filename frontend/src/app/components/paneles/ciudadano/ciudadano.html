@@ -1,0 +1,248 @@
+<section class="section-padding bg-reciclame-gray">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <span class="reciclame-badge mb-2">
+          <i class="bi bi-person-check"></i>
+          Panel del Ciudadano
+        </span>
+        <h1 class="h2 fw-bold text-reciclame-dark mb-1">
+          Hola, {{ sesion()?.nombreCompleto ?? 'Ciudadano' }}
+        </h1>
+        <p class="text-secondary small mb-0">
+          Registra nuevas ofertas de botellas, haz seguimiento de tus visitas y consulta tus
+          ganancias acumuladas.
+        </p>
+      </div>
+    </div>
+
+    <!-- Estadísticas personales -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="reciclame-card p-3 h-100">
+          <div class="small text-secondary">Ofertas registradas</div>
+          <div class="fs-3 fw-bold text-reciclame-dark">{{ estadisticas().totalOfertas }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="reciclame-card p-3 h-100">
+          <div class="small text-secondary">Solicitudes en curso</div>
+          <div class="fs-3 fw-bold text-reciclame-primary">{{ estadisticas().ofertasActivas }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="reciclame-card p-3 h-100">
+          <div class="small text-secondary">Kg reales vendidos</div>
+          <div class="fs-3 fw-bold text-reciclame-dark">
+            {{ estadisticas().kgVendidos | number: '1.2-2' }} kg
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="reciclame-card p-3 h-100 bg-reciclame-light border-0">
+          <div class="small text-reciclame-dark fw-semibold">Ganancias acumuladas</div>
+          <div class="fs-3 fw-bold text-reciclame-dark">
+            S/ {{ estadisticas().gananciasAcumuladas | number: '1.2-2' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Registrar oferta -->
+      <div class="col-lg-6">
+        <div class="reciclame-card p-4 h-100">
+          <h2 class="h5 fw-bold text-reciclame-dark mb-3">Registrar nueva oferta de botellas</h2>
+
+          @if (mensajeExito()) {
+            <div class="alert bg-reciclame-light border-0 text-reciclame-dark small mb-3">
+              <i class="bi bi-check-circle-fill me-2"></i>
+              {{ mensajeExito() }}
+            </div>
+          }
+
+          @if (errorMensaje()) {
+            <div class="alert alert-danger small mb-3">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>
+              {{ errorMensaje() }}
+            </div>
+          }
+
+          <form [formGroup]="formulario" (ngSubmit)="registrarOferta()" novalidate>
+            <div class="row g-3">
+              <div class="col-md-7">
+                <label for="idMaterial" class="form-label small fw-semibold">Material</label>
+                <select id="idMaterial" class="form-select" formControlName="idMaterial">
+                  @for (t of tarifas(); track t.idTarifa) {
+                    <option [value]="t.idMaterial">
+                      {{ t.nombreMaterial }} ({{ t.moneda }} {{ t.tarifaPorKg | number: '1.2-2' }}/kg)
+                    </option>
+                  }
+                </select>
+              </div>
+
+              <div class="col-md-5">
+                <label for="pesoEstimadoKg" class="form-label small fw-semibold">
+                  Kg aproximados
+                </label>
+                <input
+                  id="pesoEstimadoKg"
+                  type="number"
+                  step="0.5"
+                  min="0.5"
+                  class="form-control"
+                  formControlName="pesoEstimadoKg"
+                />
+              </div>
+
+              <div class="col-md-8">
+                <label for="direccionTexto" class="form-label small fw-semibold">Dirección</label>
+                <input
+                  id="direccionTexto"
+                  type="text"
+                  class="form-control"
+                  formControlName="direccionTexto"
+                />
+              </div>
+
+              <div class="col-md-4">
+                <label for="distrito" class="form-label small fw-semibold">Distrito</label>
+                <input id="distrito" type="text" class="form-control" formControlName="distrito" />
+              </div>
+
+              <div class="col-12">
+                <label for="referenciaDireccion" class="form-label small fw-semibold">
+                  Referencia del domicilio
+                </label>
+                <input
+                  id="referenciaDireccion"
+                  type="text"
+                  class="form-control"
+                  formControlName="referenciaDireccion"
+                />
+              </div>
+
+              <div class="col-12">
+                <label class="form-label small fw-semibold">Ubicación en el mapa</label>
+                <app-mapa-ubicacion
+                  [latitud]="formulario.controls.latitud.value"
+                  [longitud]="formulario.controls.longitud.value"
+                  [modoSeleccion]="true"
+                  etiquetaPopup="Tu domicilio para recolección"
+                  (ubicacionSeleccionada)="actualizarUbicacion($event)"
+                ></app-mapa-ubicacion>
+              </div>
+
+              <div class="col-md-6">
+                <label for="fechaPreferida" class="form-label small fw-semibold">
+                  Fecha preferida
+                </label>
+                <input
+                  id="fechaPreferida"
+                  type="date"
+                  class="form-control"
+                  formControlName="fechaPreferida"
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label for="horarioPreferido" class="form-label small fw-semibold">
+                  Horario disponible
+                </label>
+                <select id="horarioPreferido" class="form-select" formControlName="horarioPreferido">
+                  <option value="09:00 - 12:00">09:00 - 12:00</option>
+                  <option value="12:00 - 14:00">12:00 - 14:00</option>
+                  <option value="14:00 - 17:00">14:00 - 17:00</option>
+                </select>
+              </div>
+
+              <div class="col-12 d-grid mt-2">
+                <button type="submit" class="btn btn-reciclame" [disabled]="enviando()">
+                  <i class="bi bi-plus-circle me-2"></i>
+                  {{ enviando() ? 'Registrando...' : 'Registrar oferta' }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Solicitudes e historial -->
+      <div class="col-lg-6 d-flex flex-column gap-4">
+        <div class="reciclame-card p-4">
+          <h2 class="h5 fw-bold text-reciclame-dark mb-3">Mis solicitudes registradas</h2>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead class="table-light small">
+                <tr>
+                  <th>Código</th>
+                  <th>Material</th>
+                  <th>Est.</th>
+                  <th>Visita</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody class="small">
+                @for (oferta of misOfertas(); track oferta.idOferta) {
+                  <tr>
+                    <td class="fw-semibold">{{ oferta.codigoOferta }}</td>
+                    <td>{{ oferta.nombreMaterial }}</td>
+                    <td>{{ oferta.pesoEstimadoKg }} kg</td>
+                    <td>{{ oferta.fechaPreferida }}</td>
+                    <td>
+                      <span class="badge estado-badge" [attr.data-estado]="oferta.estado">
+                        {{ oferta.estado }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="reciclame-card p-4">
+          <h2 class="h5 fw-bold text-reciclame-dark mb-3">Historial de ventas y pagos</h2>
+          @if (miHistorialVentas().length === 0) {
+            <p class="small text-secondary mb-0">Aún no tienes recolecciones pesadas.</p>
+          } @else {
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light small">
+                  <tr>
+                    <th>Oferta</th>
+                    <th>Peso real</th>
+                    <th>Tarifa</th>
+                    <th>Importe</th>
+                    <th>Pago</th>
+                  </tr>
+                </thead>
+                <tbody class="small">
+                  @for (venta of miHistorialVentas(); track venta.idRecoleccion) {
+                    <tr>
+                      <td class="fw-semibold">{{ venta.codigoOferta }}</td>
+                      <td>{{ venta.pesoRealKg | number: '1.2-2' }} kg</td>
+                      <td>{{ venta.moneda }} {{ venta.tarifaAplicadaPorKg | number: '1.2-2' }}</td>
+                      <td class="fw-bold text-reciclame-primary">
+                        {{ venta.moneda }} {{ venta.importeCalculado | number: '1.2-2' }}
+                      </td>
+                      <td>
+                        @if (venta.pago) {
+                          <span class="badge bg-success-subtle text-success">PAGADO</span>
+                        } @else {
+                          <span class="badge bg-warning-subtle text-warning-emphasis">
+                            PENDIENTE
+                          </span>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,15 @@
+.visita-item {
+  background-color: var(--reciclame-white);
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.visita-item:hover {
+  background-color: var(--reciclame-gray);
+}
+
+.visita-activa {
+  background-color: var(--reciclame-light) !important;
+  border-color: var(--reciclame-primary) !important;
+}

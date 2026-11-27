@@ -1,0 +1,82 @@
+<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top py-3">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-reciclame-dark" routerLink="/">
+      <span class="brand-mark d-inline-flex align-items-center justify-content-center rounded-3">
+        <i class="bi bi-recycle"></i>
+      </span>
+      <span>Reciclame</span>
+    </a>
+
+    <button
+      class="navbar-toggler border-0"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#reciclameNavbar"
+      aria-controls="reciclameNavbar"
+      aria-expanded="false"
+      aria-label="Alternar navegación"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="reciclameNavbar">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-2">
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+          >
+            Inicio
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/como-funciona" routerLinkActive="active">
+            Cómo funciona
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/precios" routerLinkActive="active">
+            Precios
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/simulador" routerLinkActive="active">
+            Simulador
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/contacto" routerLinkActive="active">
+            Contacto
+          </a>
+        </li>
+      </ul>
+
+      <div class="d-flex flex-column flex-lg-row gap-2 align-items-lg-center">
+        @if (authService.sesion(); as sesion) {
+          <a
+            class="btn btn-reciclame-outline btn-sm px-3"
+            [routerLink]="authService.rutaPorRol(sesion.rol)"
+          >
+            <i class="bi bi-person-circle me-1"></i>
+            {{ sesion.nombreCompleto }} ({{ sesion.rol }})
+          </a>
+          <button type="button" class="btn btn-outline-danger btn-sm px-3" (click)="cerrarSesion()">
+            <i class="bi bi-box-arrow-right me-1"></i>
+            Salir
+          </button>
+        } @else {
+          <a class="btn btn-reciclame-outline btn-sm px-3" routerLink="/login">
+            <i class="bi bi-box-arrow-in-right me-1"></i>
+            Iniciar sesión
+          </a>
+          <a class="btn btn-reciclame btn-sm px-3" routerLink="/ciudadano">
+            <i class="bi bi-bag-check me-1"></i>
+            Vender botellas
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+</nav>

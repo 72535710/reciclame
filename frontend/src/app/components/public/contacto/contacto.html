@@ -1,0 +1,155 @@
+<section class="section-padding">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-5">
+        <span class="reciclame-badge mb-2">
+          <i class="bi bi-chat-dots"></i>
+          Atención directa
+        </span>
+        <h1 class="fw-bold text-reciclame-dark mb-3">Contáctanos</h1>
+        <p class="text-secondary mb-4">
+          ¿Tienes dudas sobre los materiales aceptados, horarios de recolección o convenios para tu
+          comunidad? Escríbenos y te responderemos con claridad.
+        </p>
+
+        <div class="d-flex flex-column gap-3">
+          <div class="reciclame-card p-3 d-flex align-items-center gap-3">
+            <div class="contact-icon">
+              <i class="bi bi-geo-alt"></i>
+            </div>
+            <div>
+              <div class="fw-semibold text-reciclame-dark">Cobertura domiciliaria</div>
+              <div class="small text-secondary">Zonas urbanas habilitadas según programación</div>
+            </div>
+          </div>
+
+          <div class="reciclame-card p-3 d-flex align-items-center gap-3">
+            <div class="contact-icon">
+              <i class="bi bi-clock"></i>
+            </div>
+            <div>
+              <div class="fw-semibold text-reciclame-dark">Horario de atención</div>
+              <div class="small text-secondary">Lunes a sábado de 08:00 a 18:00 h</div>
+            </div>
+          </div>
+
+          <div class="reciclame-card p-3 d-flex align-items-center gap-3">
+            <div class="contact-icon">
+              <i class="bi bi-envelope"></i>
+            </div>
+            <div>
+              <div class="fw-semibold text-reciclame-dark">Correo institucional</div>
+              <div class="small text-secondary">contacto&#64;reciclame.local</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="reciclame-card p-4 p-lg-5">
+          <h2 class="h4 fw-bold text-reciclame-dark mb-4">Envíanos tu consulta</h2>
+
+          @if (respuesta(); as res) {
+            <div class="alert bg-reciclame-light border-0 text-reciclame-dark p-4 rounded-3 mb-4">
+              <h3 class="h6 fw-bold mb-1">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                {{ res.mensaje }}
+              </h3>
+              <p class="small mb-1">
+                Código de seguimiento: <strong>{{ res.codigoSeguimiento }}</strong>
+              </p>
+              <p class="small text-secondary mb-0">
+                Nota: En esta primera etapa la respuesta es simulada manteniendo el contrato de la
+                API FastAPI.
+              </p>
+            </div>
+          }
+
+          @if (errorEnvio()) {
+            <div class="alert alert-danger small mb-4">{{ errorEnvio() }}</div>
+          }
+
+          <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="nombreCompleto" class="form-label fw-semibold">Nombre completo</label>
+                <input
+                  id="nombreCompleto"
+                  type="text"
+                  class="form-control"
+                  placeholder="Ej. María Pérez"
+                  formControlName="nombreCompleto"
+                  [class.is-invalid]="esInvalido('nombreCompleto')"
+                />
+                @if (esInvalido('nombreCompleto')) {
+                  <div class="invalid-feedback">Ingresa tu nombre (mínimo 3 caracteres).</div>
+                }
+              </div>
+
+              <div class="col-md-6">
+                <label for="correo" class="form-label fw-semibold">Correo electrónico</label>
+                <input
+                  id="correo"
+                  type="email"
+                  class="form-control"
+                  placeholder="maria@correo.com"
+                  formControlName="correo"
+                  [class.is-invalid]="esInvalido('correo')"
+                />
+                @if (esInvalido('correo')) {
+                  <div class="invalid-feedback">Ingresa un correo electrónico válido.</div>
+                }
+              </div>
+
+              <div class="col-md-6">
+                <label for="telefono" class="form-label fw-semibold">Teléfono de contacto</label>
+                <input
+                  id="telefono"
+                  type="tel"
+                  class="form-control"
+                  placeholder="987 654 321"
+                  formControlName="telefono"
+                  [class.is-invalid]="esInvalido('telefono')"
+                />
+                @if (esInvalido('telefono')) {
+                  <div class="invalid-feedback">Ingresa un número válido (7 a 15 dígitos).</div>
+                }
+              </div>
+
+              <div class="col-md-6">
+                <label for="tipoConsulta" class="form-label fw-semibold">Tipo de consulta</label>
+                <select id="tipoConsulta" class="form-select" formControlName="tipoConsulta">
+                  <option value="CIUDADANO">Ciudadano (venta de botellas)</option>
+                  <option value="ORGANIZACION">Organización / Convenio</option>
+                  <option value="SOPORTE">Soporte de plataforma</option>
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label for="mensaje" class="form-label fw-semibold">Mensaje</label>
+                <textarea
+                  id="mensaje"
+                  rows="4"
+                  class="form-control"
+                  placeholder="Cuéntanos tu consulta o el detalle de tu solicitud..."
+                  formControlName="mensaje"
+                  [class.is-invalid]="esInvalido('mensaje')"
+                ></textarea>
+                @if (esInvalido('mensaje')) {
+                  <div class="invalid-feedback">Escribe un mensaje de al menos 10 caracteres.</div>
+                }
+              </div>
+
+              <div class="col-12 d-grid d-sm-flex justify-content-sm-end mt-3">
+                <button type="submit" class="btn btn-reciclame px-4" [disabled]="enviando()">
+                  <i class="bi bi-send me-2"></i>
+                  {{ enviando() ? 'Enviando...' : 'Enviar consulta' }}
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

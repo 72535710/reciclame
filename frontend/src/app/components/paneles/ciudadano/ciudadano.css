@@ -1,0 +1,15 @@
+.estado-badge {
+  background-color: var(--reciclame-gray);
+  color: var(--reciclame-text);
+}
+
+.estado-badge[data-estado='FINALIZADA'],
+.estado-badge[data-estado='ACEPTADA'] {
+  background-color: var(--reciclame-light);
+  color: var(--reciclame-dark);
+}
+
+.estado-badge[data-estado='RECHAZADA'] {
+  background-color: #fee2e2;
+  color: #991b1b;
+}

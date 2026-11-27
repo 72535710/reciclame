@@ -1,0 +1,234 @@
+<section class="section-padding bg-reciclame-gray">
+  <div class="container">
+    <div class="mb-4">
+      <span class="reciclame-badge mb-2">
+        <i class="bi bi-truck"></i>
+        Panel del Recolector
+      </span>
+      <h1 class="h2 fw-bold text-reciclame-dark mb-1">
+        {{ sesion()?.nombreCompleto ?? 'Recolector' }}
+      </h1>
+      <p class="text-secondary small mb-0">
+        Visitas domiciliarias asignadas y registro de pesaje real.
+      </p>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="reciclame-card p-3">
+          <div class="small text-secondary">Visitas pendientes</div>
+          <div class="fs-3 fw-bold text-reciclame-primary">{{ estadisticas().pendientes }}</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="reciclame-card p-3">
+          <div class="small text-secondary">Visitas completadas</div>
+          <div class="fs-3 fw-bold text-reciclame-dark">{{ estadisticas().completadas }}</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="reciclame-card p-3 bg-reciclame-light border-0">
+          <div class="small text-reciclame-dark fw-semibold">Kilogramos pesados</div>
+          <div class="fs-3 fw-bold text-reciclame-dark">
+            {{ estadisticas().kgRecolectados | number: '1.2-2' }} kg
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <!-- Listado de visitas -->
+      <div class="col-lg-5">
+        <div class="reciclame-card p-4 h-100">
+          <h2 class="h5 fw-bold text-reciclame-dark mb-3">Visitas asignadas</h2>
+          <div class="d-flex flex-column gap-2">
+            @for (item of misVisitas(); track item.visita.idVisita) {
+              <button
+                type="button"
+                class="visita-item text-start p-3 rounded-3 border"
+                [class.visita-activa]="detalleActivo()?.visita?.idVisita === item.visita.idVisita"
+                (click)="seleccionarVisita(item.visita.idVisita)"
+              >
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-bold text-reciclame-dark">{{ item.visita.codigoOferta }}</span>
+                  <span class="badge bg-light text-dark border">{{ item.visita.estadoVisita }}</span>
+                </div>
+                <div class="small text-secondary">
+                  {{ item.oferta?.nombreCiudadano }} · {{ item.oferta?.distrito }}
+                </div>
+                <div class="small text-secondary">
+                  {{ item.visita.fechaProgramada }} ({{ item.visita.franjaHoraria }})
+                </div>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Detalle, mapa y pesaje -->
+      <div class="col-lg-7">
+        <div class="reciclame-card p-4 h-100">
+          @if (mensajeOperacion()) {
+            <div class="alert bg-reciclame-light border-0 text-reciclame-dark small mb-3">
+              <i class="bi bi-check-circle-fill me-2"></i>
+              {{ mensajeOperacion() }}
+            </div>
+          }
+
+          @if (errorMensaje()) {
+            <div class="alert alert-danger small mb-3">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>
+              {{ errorMensaje() }}
+            </div>
+          }
+
+          @if (detalleActivo(); as activo) {
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+              <div>
+                <h2 class="h5 fw-bold text-reciclame-dark mb-1">
+                  Detalle de visita {{ activo.visita.codigoOferta }}
+                </h2>
+                <p class="small text-secondary mb-0">
+                  Estado actual: <strong>{{ activo.visita.estadoVisita }}</strong>
+                </p>
+              </div>
+              @if (activo.visita.estadoVisita === 'PROGRAMADA') {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-reciclame-outline"
+                  (click)="cambiarEstadoVisita(activo.visita.idVisita, 'EN_CAMINO')"
+                >
+                  Marcar en camino
+                </button>
+              }
+            </div>
+
+            @if (activo.oferta; as oferta) {
+              <div class="row g-2 small mb-3 bg-reciclame-gray p-3 rounded-3">
+                <div class="col-md-6">
+                  <strong>Ciudadano:</strong> {{ oferta.nombreCiudadano }}
+                </div>
+                <div class="col-md-6">
+                  <strong>Teléfono:</strong> {{ oferta.telefonoCiudadano }}
+                </div>
+                <div class="col-md-6">
+                  <strong>Material:</strong> {{ oferta.nombreMaterial }}
+                </div>
+                <div class="col-md-6">
+                  <strong>Peso estimado:</strong> {{ oferta.pesoEstimadoKg }} kg
+                </div>
+                <div class="col-12">
+                  <strong>Dirección:</strong> {{ oferta.direccionTexto }} ({{ oferta.distrito }}) —
+                  {{ oferta.referenciaDireccion }}
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <app-mapa-ubicacion
+                  [latitud]="oferta.latitud"
+                  [longitud]="oferta.longitud"
+                  [modoSeleccion]="false"
+                  [etiquetaPopup]="oferta.direccionTexto"
+                ></app-mapa-ubicacion>
+              </div>
+            }
+
+            @if (activo.visita.estadoVisita !== 'COMPLETADA') {
+              <form [formGroup]="formularioPesaje" (ngSubmit)="registrarPesaje()" novalidate>
+                <h3 class="h6 fw-bold text-reciclame-dark mb-3">Registro de pesaje real</h3>
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label for="pesoRealKg" class="form-label small fw-semibold">
+                      Peso real verificado (kg)
+                    </label>
+                    <input
+                      id="pesoRealKg"
+                      type="number"
+                      step="0.1"
+                      min="0.1"
+                      class="form-control"
+                      formControlName="pesoRealKg"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <div class="p-2 px-3 rounded-3 bg-reciclame-light h-100 d-flex flex-column justify-content-center">
+                      <span class="small text-reciclame-dark">
+                        Tarifa vigente:
+                        <strong>
+                          {{ tarifaAplicable()?.moneda }}
+                          {{ tarifaAplicable()?.tarifaPorKg | number: '1.2-2' }} / kg
+                        </strong>
+                      </span>
+                      <span class="fw-bold text-reciclame-dark">
+                        Importe: {{ tarifaAplicable()?.moneda }}
+                        {{ importeCalculado() | number: '1.2-2' }}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <label for="observacionesRecolector" class="form-label small fw-semibold">
+                      Observaciones de verificación
+                    </label>
+                    <textarea
+                      id="observacionesRecolector"
+                      rows="2"
+                      class="form-control"
+                      formControlName="observacionesRecolector"
+                      placeholder="Estado del material, limpieza, compactación..."
+                    ></textarea>
+                  </div>
+                  <div class="col-12 d-grid">
+                    <button type="submit" class="btn btn-reciclame" [disabled]="enviando()">
+                      <i class="bi bi-check2-square me-2"></i>
+                      {{ enviando() ? 'Registrando pesaje...' : 'Registrar pesaje y completar visita' }}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            } @else {
+              <div class="alert alert-light border small mb-0">
+                Esta visita ya fue completada y su pesaje quedó registrado.
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Historial de compras realizadas -->
+    <div class="reciclame-card p-4">
+      <h2 class="h5 fw-bold text-reciclame-dark mb-3">Historial de compras registradas</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light small">
+            <tr>
+              <th>Oferta</th>
+              <th>Material</th>
+              <th>Peso est.</th>
+              <th>Peso real</th>
+              <th>Tarifa aplicada</th>
+              <th>Importe</th>
+              <th>Observaciones</th>
+            </tr>
+          </thead>
+          <tbody class="small">
+            @for (rec of historialCompras(); track rec.idRecoleccion) {
+              <tr>
+                <td class="fw-semibold">{{ rec.codigoOferta }}</td>
+                <td>{{ rec.nombreMaterial }}</td>
+                <td>{{ rec.pesoEstimadoKg }} kg</td>
+                <td class="fw-semibold">{{ rec.pesoRealKg | number: '1.2-2' }} kg</td>
+                <td>{{ rec.moneda }} {{ rec.tarifaAplicadaPorKg | number: '1.2-2' }}</td>
+                <td class="fw-bold text-reciclame-primary">
+                  {{ rec.moneda }} {{ rec.importeCalculado | number: '1.2-2' }}
+                </td>
+                <td>{{ rec.observacionesRecolector }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

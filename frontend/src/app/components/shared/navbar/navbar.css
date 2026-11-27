@@ -1,0 +1,28 @@
+.brand-mark {
+  width: 2.25rem;
+  height: 2.25rem;
+  background-color: var(--reciclame-light);
+  color: var(--reciclame-dark);
+  font-size: 1.2rem;
+}
+
+.nav-link {
+  color: var(--reciclame-text);
+  font-weight: 500;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.85rem !important;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.nav-link:hover {
+  background-color: var(--reciclame-gray);
+  color: var(--reciclame-dark);
+}
+
+.nav-link.active {
+  background-color: var(--reciclame-light);
+  color: var(--reciclame-dark);
+  font-weight: 600;
+}

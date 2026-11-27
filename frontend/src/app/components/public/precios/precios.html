@@ -1,0 +1,87 @@
+<section class="section-padding">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+      <div>
+        <span class="reciclame-badge mb-2">
+          <i class="bi bi-tags"></i>
+          Tarifario público
+        </span>
+        <h1 class="fw-bold text-reciclame-dark mb-1">Precios vigentes de compra</h1>
+        <p class="text-secondary mb-0">
+          Consulta cuánto pagamos por kilogramo según el tipo de botella plástica y sus condiciones
+          de entrega.
+        </p>
+      </div>
+      <a class="btn btn-reciclame" routerLink="/simulador">
+        <i class="bi bi-calculator me-2"></i>
+        Calcular mi ganancia
+      </a>
+    </div>
+
+    @if (cargando()) {
+      <div class="alert alert-light border text-center py-4">
+        Cargando tarifas vigentes...
+      </div>
+    } @else {
+      <div class="row g-4 mb-5">
+        @for (tarifa of tarifas(); track tarifa.idTarifa) {
+          <div class="col-md-6">
+            <div class="reciclame-card p-4 h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                  <div>
+                    <span class="small text-uppercase fw-semibold text-secondary">
+                      {{ tarifa.codigoMaterial }}
+                    </span>
+                    <h2 class="h4 fw-bold text-reciclame-dark mb-1">{{ tarifa.nombreMaterial }}</h2>
+                  </div>
+                  <div class="price-pill text-end">
+                    <span class="fs-4 fw-bold text-reciclame-primary">
+                      {{ tarifa.moneda }} {{ tarifa.tarifaPorKg | number: '1.2-2' }}
+                    </span>
+                    <span class="d-block small text-secondary">por kg</span>
+                  </div>
+                </div>
+
+                <p class="text-secondary small mb-3">{{ tarifa.descripcion }}</p>
+
+                <h3 class="h6 fw-semibold text-reciclame-dark mb-2">Requisitos de aceptación:</h3>
+                <ul class="list-unstyled small text-secondary mb-3 d-flex flex-column gap-1">
+                  @for (req of tarifa.requisitosAceptacion; track req) {
+                    <li>
+                      <i class="bi bi-check-circle-fill text-reciclame-primary me-2"></i>
+                      {{ req }}
+                    </li>
+                  }
+                </ul>
+              </div>
+
+              <div class="pt-3 border-top d-flex justify-content-between align-items-center small text-secondary">
+                <span>
+                  <i class="bi bi-box-seam me-1"></i>
+                  Peso mínimo sugerido: <strong>{{ tarifa.pesoMinimoKg }} kg</strong>
+                </span>
+                <span>Vigente desde {{ tarifa.vigenteDesde }}</span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="alert bg-reciclame-light border-0 text-reciclame-dark p-4 rounded-4">
+        <div class="d-flex align-items-start gap-3">
+          <i class="bi bi-info-circle-fill fs-4 mt-1"></i>
+          <div>
+            <h3 class="h6 fw-bold mb-1">Garantía de historial inmutable</h3>
+            <p class="small mb-0">
+              Las tarifas mostradas corresponden a los valores simulados de referencia para la Fase
+              1, respetando el mismo contrato JSON que proveerá FastAPI y SQL Server. Cada compra
+              realizada conserva la tarifa aplicada en su momento sin verse afectada por futuras
+              actualizaciones.
+            </p>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>

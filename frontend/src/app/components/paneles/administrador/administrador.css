@@ -1,0 +1,12 @@
+.nav-pills .nav-link {
+  color: var(--reciclame-dark);
+  background-color: var(--reciclame-white);
+  border: 1px solid var(--reciclame-border);
+  font-weight: 500;
+}
+
+.nav-pills .nav-link.active {
+  background-color: var(--reciclame-primary);
+  border-color: var(--reciclame-primary);
+  color: var(--reciclame-white);
+}

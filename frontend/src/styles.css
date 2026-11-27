@@ -1,0 +1,114 @@
+:root {
+  --reciclame-dark: #14532d;
+  --reciclame-primary: #16a34a;
+  --reciclame-primary-hover: #15803d;
+  --reciclame-light: #dcfce7;
+  --reciclame-white: #ffffff;
+  --reciclame-gray: #f3f4f6;
+  --reciclame-text: #1f2937;
+  --reciclame-muted: #6b7280;
+  --reciclame-border: #e5e7eb;
+
+  --bs-primary: #16a34a;
+  --bs-primary-rgb: 22, 163, 74;
+  --bs-body-color: #1f2937;
+  --bs-body-bg: #ffffff;
+}
+
+body {
+  color: var(--reciclame-text);
+  background-color: var(--reciclame-white);
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    Roboto,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bg-reciclame-dark {
+  background-color: var(--reciclame-dark) !important;
+  color: var(--reciclame-white);
+}
+
+.bg-reciclame-light {
+  background-color: var(--reciclame-light) !important;
+}
+
+.bg-reciclame-gray {
+  background-color: var(--reciclame-gray) !important;
+}
+
+.text-reciclame-dark {
+  color: var(--reciclame-dark) !important;
+}
+
+.text-reciclame-primary {
+  color: var(--reciclame-primary) !important;
+}
+
+.btn-reciclame {
+  background-color: var(--reciclame-primary);
+  border-color: var(--reciclame-primary);
+  color: var(--reciclame-white);
+  font-weight: 600;
+  padding: 0.625rem 1.35rem;
+  border-radius: 0.5rem;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.btn-reciclame:hover,
+.btn-reciclame:focus {
+  background-color: var(--reciclame-primary-hover);
+  border-color: var(--reciclame-primary-hover);
+  color: var(--reciclame-white);
+}
+
+.btn-reciclame-outline {
+  background-color: transparent;
+  border: 1.5px solid var(--reciclame-primary);
+  color: var(--reciclame-dark);
+  font-weight: 600;
+  padding: 0.625rem 1.35rem;
+  border-radius: 0.5rem;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.btn-reciclame-outline:hover,
+.btn-reciclame-outline:focus {
+  background-color: var(--reciclame-light);
+  color: var(--reciclame-dark);
+}
+
+.reciclame-card {
+  background-color: var(--reciclame-white);
+  border: 1px solid var(--reciclame-border);
+  border-radius: 0.875rem;
+  box-shadow: 0 2px 10px rgba(20, 83, 45, 0.04);
+}
+
+.reciclame-badge {
+  background-color: var(--reciclame-light);
+  color: var(--reciclame-dark);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.section-padding {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+}

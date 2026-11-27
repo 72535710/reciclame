@@ -1,0 +1,10 @@
+<div class="mapa-wrapper rounded-3 overflow-hidden border">
+  <div #mapaContenedor class="mapa-contenedor"></div>
+  <div class="px-3 py-2 bg-reciclame-gray border-top d-flex justify-content-between align-items-center small text-secondary">
+    <span>
+      <i class="bi bi-map me-1 text-reciclame-primary"></i>
+      {{ modoSeleccion ? 'Haz clic o arrastra el pin para fijar el domicilio' : 'Ubicación del domicilio (OpenStreetMap)' }}
+    </span>
+    <span class="font-monospace">{{ latitud | number: '1.4-4' }}, {{ longitud | number: '1.4-4' }}</span>
+  </div>
+</div>

@@ -1,0 +1,460 @@
+<section class="section-padding bg-reciclame-gray">
+  <div class="container">
+    <div class="mb-4">
+      <span class="reciclame-badge mb-2">
+        <i class="bi bi-speedometer2"></i>
+        Panel del Administrador
+      </span>
+      <h1 class="h2 fw-bold text-reciclame-dark mb-1">Gestión operativa de Reciclame</h1>
+      <p class="text-secondary small mb-0">
+        Revisa ofertas, programa visitas, asigna recolectores, administra tarifas y registra pagos.
+      </p>
+    </div>
+
+    <!-- Dashboard general -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg">
+        <div class="reciclame-card p-3 h-100">
+          <div class="small text-secondary">Total ofertas</div>
+          <div class="fs-3 fw-bold text-reciclame-dark">{{ resumen().totalOfertas }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg">
+        <div class="reciclame-card p-3 h-100">
+          <div class="small text-secondary">Pendientes revisión</div>
+          <div class="fs-3 fw-bold text-warning-emphasis">{{ resumen().solicitudesPendientes }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg">
+        <div class="reciclame-card p-3 h-100">
+          <div class="small text-secondary">Visitas programadas</div>
+          <div class="fs-3 fw-bold text-reciclame-primary">{{ resumen().visitasProgramadas }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg">
+        <div class="reciclame-card p-3 h-100">
+          <div class="small text-secondary">Kg comprados</div>
+          <div class="fs-3 fw-bold text-reciclame-dark">
+            {{ resumen().kilogramosComprados | number: '1.2-2' }} kg
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-lg">
+        <div class="reciclame-card p-3 h-100 bg-reciclame-light border-0">
+          <div class="small text-reciclame-dark fw-semibold">Dinero pagado</div>
+          <div class="fs-3 fw-bold text-reciclame-dark">
+            S/ {{ resumen().dineroPagado | number: '1.2-2' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    @if (mensajeAdmin()) {
+      <div class="alert bg-reciclame-light border-0 text-reciclame-dark small mb-4">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        {{ mensajeAdmin() }}
+      </div>
+    }
+
+    @if (errorMensaje()) {
+      <div class="alert alert-danger small mb-4">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        {{ errorMensaje() }}
+      </div>
+    }
+
+    <!-- Navegación por pestañas -->
+    <ul class="nav nav-pills gap-2 mb-4">
+      <li class="nav-item">
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="tabActiva() === 'OFERTAS'"
+          (click)="cambiarTab('OFERTAS')"
+        >
+          Ofertas y visitas
+        </button>
+      </li>
+      <li class="nav-item">
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="tabActiva() === 'TARIFAS'"
+          (click)="cambiarTab('TARIFAS')"
+        >
+          Tarifas
+        </button>
+      </li>
+      <li class="nav-item">
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="tabActiva() === 'PAGOS'"
+          (click)="cambiarTab('PAGOS')"
+        >
+          Pagos ({{ recoleccionesPendientesPago().length }})
+        </button>
+      </li>
+      <li class="nav-item">
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="tabActiva() === 'HISTORIAL'"
+          (click)="cambiarTab('HISTORIAL')"
+        >
+          Historial de operaciones
+        </button>
+      </li>
+    </ul>
+
+    <!-- TAB OFERTAS Y VISITAS -->
+    @if (tabActiva() === 'OFERTAS') {
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="reciclame-card p-4">
+            <h2 class="h5 fw-bold text-reciclame-dark mb-3">Ofertas recibidas</h2>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light small">
+                  <tr>
+                    <th>Código</th>
+                    <th>Ciudadano</th>
+                    <th>Material / Est.</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="small">
+                  @for (oferta of ofertas(); track oferta.idOferta) {
+                    <tr>
+                      <td class="fw-semibold">{{ oferta.codigoOferta }}</td>
+                      <td>
+                        <div>{{ oferta.nombreCiudadano }}</div>
+                        <div class="text-secondary">{{ oferta.distrito }}</div>
+                      </td>
+                      <td>{{ oferta.nombreMaterial }} ({{ oferta.pesoEstimadoKg }} kg)</td>
+                      <td>
+                        <span class="badge bg-light text-dark border">{{ oferta.estado }}</span>
+                      </td>
+                      <td>
+                        <div class="d-flex flex-wrap gap-1">
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            (click)="ofertaEnMapa.set(oferta)"
+                          >
+                            Mapa
+                          </button>
+                          @if (oferta.estado === 'REGISTRADA') {
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-reciclame"
+                              (click)="aceptarOferta(oferta)"
+                            >
+                              Aceptar
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-danger"
+                              (click)="rechazarOferta(oferta)"
+                            >
+                              Rechazar
+                            </button>
+                          }
+                          @if (oferta.estado === 'ACEPTADA') {
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-reciclame-outline"
+                              (click)="seleccionarParaProgramar(oferta)"
+                            >
+                              Programar
+                            </button>
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4 d-flex flex-column gap-4">
+          <div class="reciclame-card p-4">
+            <h2 class="h5 fw-bold text-reciclame-dark mb-3">Programar visita y recolector</h2>
+            @if (ofertaParaProgramar(); as prog) {
+              <p class="small text-secondary mb-3">
+                Programando <strong>{{ prog.codigoOferta }}</strong> — {{ prog.direccionTexto }}
+              </p>
+              <form [formGroup]="formularioVisita" (ngSubmit)="programarVisita()" novalidate>
+                <div class="mb-3">
+                  <label for="idRecolector" class="form-label small fw-semibold">Recolector</label>
+                  <select id="idRecolector" class="form-select" formControlName="idRecolector">
+                    @for (rec of recolectores(); track rec.idRecolector) {
+                      <option [value]="rec.idRecolector">
+                        {{ rec.nombreCompleto }} ({{ rec.zonaAsignada }})
+                      </option>
+                    }
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label for="fechaProgramada" class="form-label small fw-semibold">Fecha</label>
+                  <input
+                    id="fechaProgramada"
+                    type="date"
+                    class="form-control"
+                    formControlName="fechaProgramada"
+                  />
+                </div>
+                <div class="mb-3">
+                  <label for="franjaHoraria" class="form-label small fw-semibold">Franja</label>
+                  <select id="franjaHoraria" class="form-select" formControlName="franjaHoraria">
+                    <option value="09:00 - 12:00">09:00 - 12:00</option>
+                    <option value="12:00 - 14:00">12:00 - 14:00</option>
+                    <option value="14:00 - 17:00">14:00 - 17:00</option>
+                  </select>
+                </div>
+                <div class="d-grid">
+                  <button type="submit" class="btn btn-reciclame">Confirmar visita</button>
+                </div>
+              </form>
+            } @else {
+              <p class="small text-secondary mb-0">
+                Acepta una oferta o selecciona una en estado <strong>ACEPTADA</strong> para asignar
+                un recolector.
+              </p>
+            }
+          </div>
+
+          @if (ofertaEnMapa(); as mapaOferta) {
+            <div class="reciclame-card p-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small fw-bold text-reciclame-dark">
+                  Ubicación {{ mapaOferta.codigoOferta }}
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-link text-secondary p-0"
+                  (click)="ofertaEnMapa.set(null)"
+                >
+                  Cerrar
+                </button>
+              </div>
+              <app-mapa-ubicacion
+                [latitud]="mapaOferta.latitud"
+                [longitud]="mapaOferta.longitud"
+                [modoSeleccion]="false"
+                [etiquetaPopup]="mapaOferta.direccionTexto"
+              ></app-mapa-ubicacion>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- TAB TARIFAS -->
+    @if (tabActiva() === 'TARIFAS') {
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="reciclame-card p-4">
+            <h2 class="h5 fw-bold text-reciclame-dark mb-3">Tarifas vigentes</h2>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light small">
+                  <tr>
+                    <th>Código</th>
+                    <th>Material</th>
+                    <th>Tarifa actual</th>
+                    <th>Vigente desde</th>
+                  </tr>
+                </thead>
+                <tbody class="small">
+                  @for (t of tarifas(); track t.idTarifa) {
+                    <tr>
+                      <td class="fw-semibold">{{ t.codigoMaterial }}</td>
+                      <td>{{ t.nombreMaterial }}</td>
+                      <td class="fw-bold text-reciclame-primary">
+                        {{ t.moneda }} {{ t.tarifaPorKg | number: '1.2-2' }} / kg
+                      </td>
+                      <td>{{ t.vigenteDesde }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="reciclame-card p-4">
+            <h2 class="h5 fw-bold text-reciclame-dark mb-3">Actualizar tarifa por kg</h2>
+            <form [formGroup]="formularioTarifa" (ngSubmit)="actualizarTarifa()" novalidate>
+              <div class="mb-3">
+                <label for="idTarifaAdmin" class="form-label small fw-semibold">Material</label>
+                <select id="idTarifaAdmin" class="form-select" formControlName="idTarifa">
+                  @for (t of tarifas(); track t.idTarifa) {
+                    <option [value]="t.idTarifa">{{ t.nombreMaterial }}</option>
+                  }
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="tarifaPorKgAdmin" class="form-label small fw-semibold">
+                  Nueva tarifa por kg (S/)
+                </label>
+                <input
+                  id="tarifaPorKgAdmin"
+                  type="number"
+                  step="0.1"
+                  min="0.1"
+                  class="form-control"
+                  formControlName="tarifaPorKg"
+                />
+              </div>
+              <p class="small text-secondary">
+                Las operaciones cerradas previamente conservan la tarifa aplicada en su momento.
+              </p>
+              <div class="d-grid">
+                <button type="submit" class="btn btn-reciclame">Guardar nueva tarifa</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- TAB PAGOS -->
+    @if (tabActiva() === 'PAGOS') {
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="reciclame-card p-4">
+            <h2 class="h5 fw-bold text-reciclame-dark mb-3">Datos del desembolso</h2>
+            <form [formGroup]="formularioPago" novalidate>
+              <div class="mb-3">
+                <label for="metodoPago" class="form-label small fw-semibold">Método de pago</label>
+                <select id="metodoPago" class="form-select" formControlName="metodoPago">
+                  <option value="YAPE_PLIN">Yape / Plin</option>
+                  <option value="TRANSFERENCIA">Transferencia bancaria</option>
+                  <option value="EFECTIVO">Efectivo</option>
+                </select>
+              </div>
+              <div class="mb-0">
+                <label for="referenciaPago" class="form-label small fw-semibold">
+                  N° de operación / Referencia
+                </label>
+                <input
+                  id="referenciaPago"
+                  type="text"
+                  class="form-control"
+                  formControlName="referenciaPago"
+                />
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="reciclame-card p-4">
+            <h2 class="h5 fw-bold text-reciclame-dark mb-3">Recolecciones pendientes de pago</h2>
+            @if (recoleccionesPendientesPago().length === 0) {
+              <p class="small text-secondary mb-0">No hay recolecciones pendientes de pago.</p>
+            } @else {
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light small">
+                    <tr>
+                      <th>Oferta</th>
+                      <th>Ciudadano</th>
+                      <th>Peso real</th>
+                      <th>Tarifa</th>
+                      <th>Importe</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody class="small">
+                    @for (item of recoleccionesPendientesPago(); track item.recoleccion.idRecoleccion) {
+                      <tr>
+                        <td class="fw-semibold">{{ item.recoleccion.codigoOferta }}</td>
+                        <td>{{ item.oferta?.nombreCiudadano }}</td>
+                        <td>{{ item.recoleccion.pesoRealKg | number: '1.2-2' }} kg</td>
+                        <td>
+                          {{ item.recoleccion.moneda }}
+                          {{ item.recoleccion.tarifaAplicadaPorKg | number: '1.2-2' }}
+                        </td>
+                        <td class="fw-bold text-reciclame-primary">
+                          {{ item.recoleccion.moneda }}
+                          {{ item.recoleccion.importeCalculado | number: '1.2-2' }}
+                        </td>
+                        <td class="text-end">
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-reciclame"
+                            (click)="registrarPago(item.recoleccion.idRecoleccion)"
+                          >
+                            Registrar pago
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- TAB HISTORIAL -->
+    @if (tabActiva() === 'HISTORIAL') {
+      <div class="reciclame-card p-4">
+        <h2 class="h5 fw-bold text-reciclame-dark mb-3">Historial completo de operaciones</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light small">
+              <tr>
+                <th>Código</th>
+                <th>Ciudadano</th>
+                <th>Material</th>
+                <th>Est. / Real</th>
+                <th>Tarifa aplicada</th>
+                <th>Importe</th>
+                <th>Estado pago</th>
+              </tr>
+            </thead>
+            <tbody class="small">
+              @for (item of historialOperaciones(); track item.recoleccion.idRecoleccion) {
+                <tr>
+                  <td class="fw-semibold">{{ item.recoleccion.codigoOferta }}</td>
+                  <td>{{ item.oferta?.nombreCiudadano }}</td>
+                  <td>{{ item.recoleccion.nombreMaterial }}</td>
+                  <td>
+                    {{ item.recoleccion.pesoEstimadoKg }} /
+                    <strong>{{ item.recoleccion.pesoRealKg | number: '1.2-2' }} kg</strong>
+                  </td>
+                  <td>
+                    {{ item.recoleccion.moneda }}
+                    {{ item.recoleccion.tarifaAplicadaPorKg | number: '1.2-2' }}
+                  </td>
+                  <td class="fw-bold text-reciclame-primary">
+                    {{ item.recoleccion.moneda }}
+                    {{ item.recoleccion.importeCalculado | number: '1.2-2' }}
+                  </td>
+                  <td>
+                    @if (item.pago; as p) {
+                      <span class="badge bg-success-subtle text-success">
+                        {{ p.estadoPago }} ({{ p.metodoPago }})
+                      </span>
+                    } @else {
+                      <span class="badge bg-warning-subtle text-warning-emphasis">PENDIENTE</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </div>
+</section>
