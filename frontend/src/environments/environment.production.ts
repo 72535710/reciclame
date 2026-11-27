@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://api.reciclame.example/api',
+  apiUrl: 'https://roger-relax-workstation-queen.trycloudflare.com/api',
   useMockData: false,
 };
