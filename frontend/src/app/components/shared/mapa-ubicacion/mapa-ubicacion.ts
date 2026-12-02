@@ -35,6 +35,7 @@ export class MapaUbicacion implements AfterViewInit, OnChanges, OnDestroy {
 
   private map: L.Map | null = null;
   private marker: L.Marker | null = null;
+  private observadorTamano: ResizeObserver | null = null;
 
   private readonly marcadorIcono = L.divIcon({
     className: 'reciclame-map-pin',
@@ -63,6 +64,7 @@ export class MapaUbicacion implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.observadorTamano?.disconnect();
     if (this.map) {
       this.map.remove();
       this.map = null;
@@ -75,41 +77,40 @@ export class MapaUbicacion implements AfterViewInit, OnChanges, OnDestroy {
       return;
     }
 
-    try {
-      this.map = L.map(el, {
-        center: [this.latitud, this.longitud],
-        zoom: this.zoom,
+    this.map = L.map(el, {
+      center: [this.latitud, this.longitud],
+      zoom: this.zoom,
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19,
+    }).addTo(this.map);
+
+    this.marker = L.marker([this.latitud, this.longitud], {
+      icon: this.marcadorIcono,
+      draggable: this.modoSeleccion,
+    }).addTo(this.map);
+
+    if (this.etiquetaPopup) {
+      this.marker.bindPopup(this.etiquetaPopup);
+    }
+
+    if (this.modoSeleccion) {
+      this.map.on('click', (event: L.LeafletMouseEvent) => {
+        this.actualizarMarcador(event.latlng.lat, event.latlng.lng);
       });
+      this.marker.on('dragend', () => {
+        const pos = this.marker?.getLatLng();
+        if (pos) {
+          this.actualizarMarcador(pos.lat, pos.lng);
+        }
+      });
+    }
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19,
-      }).addTo(this.map);
-
-      this.marker = L.marker([this.latitud, this.longitud], {
-        icon: this.marcadorIcono,
-        draggable: this.modoSeleccion,
-      }).addTo(this.map);
-
-      if (this.etiquetaPopup) {
-        this.marker.bindPopup(this.etiquetaPopup);
-      }
-
-      if (this.modoSeleccion) {
-        this.map.on('click', (event: L.LeafletMouseEvent) => {
-          this.actualizarMarcador(event.latlng.lat, event.latlng.lng);
-        });
-        this.marker.on('dragend', () => {
-          const pos = this.marker?.getLatLng();
-          if (pos) {
-            this.actualizarMarcador(pos.lat, pos.lng);
-          }
-        });
-      }
-
-      setTimeout(() => this.map?.invalidateSize(), 150);
-    } catch {
-      // En entornos sin canvas/DOM completo (p. ej. pruebas unitarias jsdom), se omite el renderizado de Leaflet.
+    if (typeof ResizeObserver !== 'undefined') {
+      this.observadorTamano = new ResizeObserver(() => this.map?.invalidateSize());
+      this.observadorTamano.observe(el);
     }
   }
 

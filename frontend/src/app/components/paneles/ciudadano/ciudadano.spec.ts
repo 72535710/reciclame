@@ -4,6 +4,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter } from '@angular/router';
 import { PanelCiudadano } from './ciudadano';
 import { environment } from '../../../../environments/environment';
+import { By } from '@angular/platform-browser';
+import { MapaUbicacion } from '../../shared/mapa-ubicacion/mapa-ubicacion';
 
 describe('PanelCiudadano', () => {
   let httpMock: HttpTestingController;
@@ -40,10 +42,17 @@ describe('PanelCiudadano', () => {
       direccionTexto: 'Calle Los Pinos 310',
       referenciaDireccion: 'Casa esquina verde',
     });
+    const mapa = fixture.debugElement.query(By.directive(MapaUbicacion))
+      .componentInstance as MapaUbicacion;
+    mapa.ubicacionSeleccionada.emit({ latitud: -12.123456, longitud: -77.123456 });
+    expect(component.formulario.controls.latitud.value).toBe(-12.123456);
+    expect(component.formulario.controls.longitud.value).toBe(-77.123456);
     component.registrarOferta();
 
     const postReq = httpMock.expectOne(`${environment.apiUrl}/ofertas`);
     expect(postReq.request.method).toBe('POST');
+    expect(postReq.request.body.latitud).toBe(-12.123456);
+    expect(postReq.request.body.longitud).toBe(-77.123456);
     postReq.flush({
       idOferta: 500,
       codigoOferta: 'OF-2026-0500',

@@ -12,6 +12,10 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
+## Mapa de recolección
+
+En el panel ciudadano, haz clic en el mapa o arrastra el marcador para seleccionar las coordenadas de la oferta. La dirección escrita no mueve el marcador automáticamente. El mapa utiliza teselas de OpenStreetMap y necesita acceso a Internet; conserva la atribución visible.
+
 ## Code scaffolding
 
 Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
